@@ -1,0 +1,8 @@
+# EnterpriseX Domain Governance (Assessment 10)
+* @enterprisex-maintainers
+/db/migrations/ @dba-team @backend-lead
+/services/api/ @backend-lead
+/services/ai-analytics/ @ai-engineering-lead
+/services/ai-analytics/evals/ @ai-engineering-lead @qa-lead
+/apps/web/ @frontend-lead
+/.github/ @devops-lead

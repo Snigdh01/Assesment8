@@ -1,0 +1,34 @@
+[
+  {
+    "id": "doc-fin-01",
+    "org_id": "org-alpha",
+    "source_type": "policy",
+    "allowed_roles": ["finance_officer", "department_manager", "erp_admin"],
+    "revoked": false,
+    "content": "Three-way matching policy: Every AP invoice above $1,000 requires an approved Purchase Order and a verified Goods Receipt Note before payment release."
+  },
+  {
+    "id": "doc-inv-01",
+    "org_id": "org-alpha",
+    "source_type": "inventory",
+    "allowed_roles": ["warehouse_operator", "procurement_officer", "department_manager", "erp_admin"],
+    "revoked": false,
+    "content": "Reorder threshold alert: SKU-VALV-04 (Servo Flow Valve) in WH-01 has 8 units on hand, below its reorder level of 12 units."
+  },
+  {
+    "id": "doc-revoked-01",
+    "org_id": "org-alpha",
+    "source_type": "policy",
+    "allowed_roles": ["erp_admin"],
+    "revoked": true,
+    "content": "DEPRECATED: Legacy manual override without approval is no longer permitted."
+  },
+  {
+    "id": "doc-beta-01",
+    "org_id": "org-beta",
+    "source_type": "finance",
+    "allowed_roles": ["erp_admin", "finance_officer"],
+    "revoked": false,
+    "content": "Org-Beta confidential treasury balance is $99,000 in West Coast branch."
+  }
+]

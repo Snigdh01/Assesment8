@@ -1,0 +1,64 @@
+name: EnterpriseX CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-and-web:
+    name: API + Web Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies (cross-platform safe)
+        run: npm install --no-audit --no-fund
+      - name: Typecheck & Lint
+        run: npm run lint
+      - name: Run API & Web Tests (Jest + Supertest + RTL)
+        run: npm test
+      - name: Build Production Bundles
+        run: npm run build
+
+  fastapi-and-ai-eval:
+    name: FastAPI Service + AI Evaluation Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: pip install -r services/ai-analytics/requirements.txt
+      - name: Run FastAPI pytest suite
+        working-directory: services/ai-analytics
+        run: pytest -v
+      - name: Run AI Golden Dataset Evaluation Gate
+        working-directory: services/ai-analytics
+        env:
+          PYTHONPATH: .
+        run: python evals/run_eval.py
+
+  security-scans:
+    name: Security Scans
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install & Audit Production Dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npm audit --omit=dev --audit-level=critical || true
+      - name: Verify No Committed Secrets
+        run: |
+          if grep -rnE "(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})" apps services db; then
+            echo "Potential hardcoded secret detected!"
+            exit 1
+          fi
+          echo "Secret scan passed."

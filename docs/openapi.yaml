@@ -1,0 +1,49 @@
+openapi: 3.0.3
+info:
+  title: EnterpriseX ERP & AI API
+  version: 1.0.0
+  description: Integrated Finance, Procurement, Inventory, Sales & Agentic ERP API
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT + refresh token
+      responses:
+        '200': { description: Authenticated }
+  /purchase-orders:
+    get:
+      summary: List tenant-scoped purchase orders
+      responses:
+        '200': { description: PO list }
+    post:
+      summary: Create PO (idempotent)
+      responses:
+        '201': { description: Created }
+  /purchase-orders/{id}/approve:
+    post:
+      summary: Approve PO within user approval limit
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Approved }
+        '403': { description: Approval limit exceeded }
+  /purchase-orders/{id}/compensate:
+    post:
+      summary: Safely roll back stock & GL journals for a failed P2P workflow
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Compensated }
+  /ai/assistant:
+    post:
+      summary: Grounded ERP AI assistant with prompt-injection defense and graceful fallback
+      responses:
+        '200': { description: Grounded response with citations }
+        '400': { description: Prompt injection blocked }
